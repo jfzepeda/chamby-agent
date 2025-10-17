@@ -1,0 +1,33 @@
+{
+  "name": "sales-bot-assistant",
+  "version": "1.0.0",
+  "main": "src/app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/app.js",
+    "run": "node src/app.js",
+    "dev": "nodemon src/tg.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "axios": "^1.8.4",
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "form-data": "^4.0.1",
+    "googleapis": "^144.0.0",
+    "http": "^0.0.1-security",
+    "luxon": "^3.5.0",
+    "morgan": "^1.10.0",
+    "node-telegram-bot-api": "^0.66.0",
+    "openai": "^4.85.1",
+    "pg": "^8.13.1",
+    "punycode": "^2.3.1",
+    "socket.io": "^4.8.1",
+    "twilio": "^5.4.0"
+  }
+}
