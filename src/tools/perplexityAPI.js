@@ -1,6 +1,7 @@
-// Importa axios para realizar solicitudes HTTP
-const axios = require('axios');
-require("dotenv").config();
+// Importa axios para realizar solicitudes HTTP (ESM)
+import axios from 'axios';
+import dotenv from 'dotenv';
+dotenv.config();
 
 /**
  * Ejecuta una consulta de búsqueda web usando la API de Perplexity.
@@ -68,7 +69,7 @@ async function searchWeb(query, options = {}) {
 // ------------------------------------
 //    Handler de la función getSize
 // ------------------------------------
-async function getSize(marca, modelo, anio) {
+export async function getSize(marca, modelo, anio) {
     const query = `¿What tire size does a ${marca} ${modelo} ${anio} use?`;
     
     // console.log("Debug - Ejecutando getSize con query:", query);
@@ -84,7 +85,7 @@ async function getSize(marca, modelo, anio) {
 }
 
 // Exporta la función para poder usarla en otros módulos
-module.exports = { getSize };
+// ESM export done above
 
 // Ejemplo de uso: si este archivo se ejecuta directamente, realiza una búsqueda de ejemplo.
 // if (require.main === module) {

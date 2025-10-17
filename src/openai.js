@@ -1,32 +1,36 @@
-// Importar dependencias
-const { OpenAI } = require("openai");
-const axios = require("axios");
-const { DateTime } = require("luxon");
-const FormData = require("form-data");
-const fs = require("fs");
+// Importar dependencias (ESM)
+import OpenAI from "openai";
+import axios from "axios";
+import { DateTime } from "luxon";
+import FormData from "form-data";
+import fs from "fs";
 const { createReadStream } = fs;
-const path = require("path");
-require("dotenv").config();
-const { json } = require("express");
+import path from "path";
+import dotenv from "dotenv";
+import { fileURLToPath } from "url";
+dotenv.config();
 
 // Importaciones de funciones locales
-const { getThread, registerThread, addMessage } = require("./db");
-const {
+import {
+  getThread,
+  registerThread,
+  addMessage,
   saveClientData,
   sqlSearch,
   CAISearch,
   saveName,
   qualified,
   triggerHuman,
-} = require("./db.js");
-const { l, f, flat } = require("./tools/utils");
-const { getSize } = require("./tools/perplexityAPI.js");
+} from "./db.js";
+import { l, f, flat } from "./tools/utils.js";
+import { getSize } from "./tools/perplexityAPI.js";
 // const { sendWaMessage } = require('./wa');
 // Importar un json en tools/servicesAPI
-const servicios = require("./tools/servicesAPI.json");
 
 // Importar texto de instrucciones
-const pathPrompt = path.join(__dirname, "prompts", "/formatPrompt.txt");
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const pathPrompt = path.join(__dirname, "prompts", "formatPrompt.txt");
 const prompt = fs.readFileSync(pathPrompt, "utf8");
 
 // Importar variables de entorno
@@ -56,22 +60,6 @@ const isDebuggingActive = true;
 function callback(text, mod = isDebuggingActive) {
   mod ? console.log(text) : null;
 }
-
-const getServices = async () => {
-  try {
-    // Retornar el JSON de servicios con el formato esperado
-    return {
-      success: true,
-      services: servicios, // El JSON importado
-    };
-  } catch (error) {
-    console.error("Error al obtener los servicios:", error);
-    return {
-      success: false,
-      message: "No se pudieron obtener los servicios",
-    };
-  }
-};
 
 // --------------------------
 //   FUNCIONES INTELIGENTES
@@ -117,37 +105,9 @@ async function handleRequiresAction(run, threadId, userId) {
           // const { brand, model, year } = functionArgs;
           result = await getSize(brand, model, year);
           break;
-        case "save_data":
-          result = await saveClientData(
-            userId,
-            cname,
-            brand,
-            model,
-            year,
-            wheelsize
-          );
-          break;
-        case "inventory":
-          result = await sqlSearch(wheelsize);
-          break;
-        case "cai_inventory":
-          result = await CAISearch(wheelsize);
-          break;
-        case "save_name":
-          result = await saveName(userId, cname);
-          break;
-        case "services":
-          result = await getServices();
-          break;
-        case "qualified":
-          result = await qualified(userId);
-          break;
-        case "trigger_human_agent":
-          result = await triggerHuman(userId);
-          break;
-
         default:
           console.warn(`Función no reconocida: ${name} \n`);
+          result = { success: false, message: "Función no reconocida" };
       }
       console.log(`Tool Callback ${name}: ${result.success}`);
 
@@ -591,5 +551,5 @@ async function sendToWhisper(audioFilePath) {
 //     }
 // }
 
-// Exportar la funcion
-module.exports = { sendToCeoAgent, sendToWhisper };
+// Exportar funciones (ESM)
+export { sendToCeoAgent, sendToWhisper };

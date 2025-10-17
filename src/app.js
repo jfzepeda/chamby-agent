@@ -1,15 +1,22 @@
-// app.js
-const TelegramBot = require("node-telegram-bot-api"); // Librería para el bot de Telegram
-const axios = require("axios"); // Cliente HTTP para hacer peticiones
-const fs = require("fs");
-const path = require("path");
-const express = require("express");
-const bodyParser = require("body-parser");
+// app.js (ESM)
+import TelegramBot from "node-telegram-bot-api"; // Librería para el bot de Telegram
+import axios from "axios"; // Cliente HTTP para hacer peticiones
+import fs from "fs";
+import path from "path";
+import express from "express";
+import bodyParser from "body-parser";
+import dotenv from "dotenv";
+import { fileURLToPath } from "url";
 
 // Importaciones locales
-require("dotenv").config(); // Carga las variables de entorno
-const { sendToCeoAgent, sendToWhisper } = require("./openai"); // Funciones personalizadas
-const { l, f, flat } = require("./tools/utils");
+dotenv.config(); // Carga las variables de entorno
+import { sendToCeoAgent, sendToWhisper } from "./openai.js";
+import { addMessage, getStatus, erraseMemory } from "./db.js"; // Funciones de base de datos
+import { l, f, flat } from "./tools/utils.js";
+
+// __dirname shim para ESM
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Credenciales de Telegram
 const BOT_TOKEN = process.env.BOT_TOKEN_TESTS || process.env.BOT_TOKEN;
@@ -22,16 +29,16 @@ const bot = new TelegramBot(BOT_TOKEN, { polling: true });
 async function processRequest(userId, userMessage) {
   try {
     // Agregar el mensaje del usuario a la base de datos
-    // const hMessage = { type: 'human', content: userMessage };
-    // await addMessage(userId, hMessage);
+    const hMessage = { type: "human", content: userMessage };
+    await addMessage(userId, hMessage);
 
     const assistantResponse = await sendToCeoAgent(userId, userMessage);
     if (assistantResponse === "cancelado") {
       return "cancelado";
     }
 
-    // const aiMessage = { type: 'ai', content: assistantResponse };
-    // await addMessage(userId, aiMessage);
+    const aiMessage = { type: "ai", content: assistantResponse };
+    await addMessage(userId, aiMessage);
 
     // const output = await sendToverificador(assistantResponse, userId);
     return assistantResponse;
@@ -58,17 +65,17 @@ bot.on("message", async (msg) => {
         `${f.green("(Telegram)")} - ${chatId} Mensaje: ${f.green(texto)}`
       );
       if (texto === "/rm") {
-        // await erraseMemory(chatId);
+        await erraseMemory(chatId);
         bot.sendMessage(chatId, "Memoria borrada");
         return;
       }
 
-      // const activity = await getStatus(chatId);
-      // if (!activity) {
-      //   await addMessage(chatId, { type: "human", content: texto });
-      //   console.log("Agente desactivado para este numero");
-      //   return;
-      // }
+      const activity = await getStatus(chatId);
+      if (!activity) {
+        await addMessage(chatId, { type: "human", content: texto });
+        console.log("Agente desactivado para este numero");
+        return;
+      }
 
       const openAIResponse = await processRequest(chatId, texto);
 
@@ -156,4 +163,4 @@ app.listen(PORT, () => {
 });
 
 // --------------------------
-module.exports = { bot };
+export { bot };
